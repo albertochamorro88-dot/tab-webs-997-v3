@@ -491,6 +491,85 @@
     color:rgba(255,255,255,.42);pointer-events:none;
     opacity:0;animation:fade .8s var(--ease) 1.6s forwards}
   @media(max-width:1023px){ .hero-hint{display:none} }
+
+  /* ── superficies: un unico sistema oscuro, separado por tono no por color ── */
+  body{background:#000}
+  .dark{background:#000}
+  .ink{background:#08080B;border-top:1px solid rgba(255,255,255,.07);
+       border-bottom:1px solid rgba(255,255,255,.07)}
+  .cream{background:#0B0B0F;color:#fff;
+         border-top:1px solid rgba(255,255,255,.07);
+         border-bottom:1px solid rgba(255,255,255,.07)}
+  section{padding:clamp(104px,12vw,190px) 0}
+
+  /* ── tipografia: menos peso, mas aire ── */
+  h2{font-weight:300;font-size:clamp(31px,4.1vw,58px);line-height:1.14;letter-spacing:-.028em}
+  h3{font-weight:400;font-size:clamp(18px,1.5vw,22px);letter-spacing:-.01em}
+  .lead,.cream .lead{color:#8B8D99;font-weight:300;line-height:1.7}
+  .dark .eyebrow,.ink .eyebrow,.cream .eyebrow,.eyebrow{color:#7A7C8C;letter-spacing:.24em;font-size:11px}
+  .eyebrow i{opacity:.3}
+
+  /* ── el acento: filete y etiqueta, nunca texto grande en degradado ── */
+  .grad{background:none;-webkit-background-clip:border-box;background-clip:border-box;
+        color:#fff;-webkit-text-fill-color:#fff;position:relative}
+  h2 .rd,h2 .bl{color:#fff;opacity:.42}
+
+  /* ── tarjetas: filete de un pixel, sin sombras ni saltos ── */
+  .syms{background:rgba(255,255,255,.07);gap:1px}
+  .sym{background:#0B0B0F;color:#fff}
+  .sym:hover{background:#101015;transform:none}
+  .sym .n{color:#7A7C8C}
+  .sym h3{color:#fff;font-weight:400}
+  .sym p{color:#8B8D99;font-weight:300}
+
+  /* ── marquesina: casi un susurro ── */
+  .marq{background:#000;border-color:rgba(255,255,255,.07);padding:20px 0}
+  .marq::before{background:linear-gradient(90deg,#000,transparent)}
+  .marq::after{background:linear-gradient(270deg,#000,transparent)}
+  .marq-t{animation-duration:64s}
+  .marq-t span{color:#7A7C8C;font-size:11px;letter-spacing:.24em}
+  .marq-t span::after{background:#4E5060;opacity:.5}
+
+  /* ── precio: grande pero sin gritar ── */
+  .pricetag b{font-weight:200;letter-spacing:-.04em}
+  .ba{border-color:rgba(255,255,255,.09)}
+  .ba-lbl.r{background:none;border:1px solid rgba(255,255,255,.28);color:#fff}
+  .step{color:#fff}
+  .qa p{color:#8B8D99;font-weight:300}
+  footer{border-top-color:rgba(255,255,255,.07)}
+
+  /* ── proceso: el titular por pasos iba a peso 900, el mas gordo de la pagina ── */
+  .st-title{font-weight:300;letter-spacing:-.025em}
+  .st-day{color:#7A7C8C}
+  .win{border-color:rgba(255,255,255,.09);background:#0C0C10;box-shadow:none}
+  .win-bar{background:#101015;border-bottom-color:rgba(255,255,255,.07)}
+  .stage::before{background:
+    radial-gradient(900px circle at 50% 30%,rgba(90,112,250,calc(.07*var(--p,0))),transparent 70%),
+    radial-gradient(700px circle at 30% 90%,rgba(250,77,77,calc(.05*var(--p,0))),transparent 70%)}
+
+  /* ── precio: la cifra a peso 200. A 900 era una losa junto al resto ── */
+  .pb-num{font-weight:200;letter-spacing:-.045em}
+  .pricebox{border-color:rgba(255,255,255,.09);background:#08080B}
+  .pb-l{border-right-color:rgba(255,255,255,.09)}
+  .pb-l .sub{color:#7A7C8C}
+  .inc li{color:#9FA1AD;font-weight:300;border-bottom-color:rgba(255,255,255,.07)}
+  .inc li::before{background:#4E5060;width:9px}
+
+  /* ── preguntas: de peso 700 a 400 y el azul del hover a blanco ── */
+  .q{border-top-color:rgba(255,255,255,.09)}
+  .q:last-child{border-bottom-color:rgba(255,255,255,.09)}
+  .q button{font-weight:400}
+  .q button:hover,.q.open button{color:#fff;opacity:.62}
+
+  /* ── botones: el relleno en degradado se cambia por blanco solido ── */
+  .btn{font-weight:400;letter-spacing:.06em}
+  .btn-p{background:#fff;color:#0B0B0F}
+  .btn-p::before{background:#0B0B0F}
+  .btn-p:hover{color:#fff}
+
+  /* ── cierre: los resplandores de color, a menos de la mitad ── */
+  .final .g1{opacity:.10} .final .g2{opacity:.07}
+  .checks span::before{background:#4E5060}
 </style>
 </head>
 <body>
@@ -758,8 +837,8 @@
   (function(){
     var cv=document.getElementById('seq');
     if(!cv) return;
-    var N=97, imgs=new Array(N), ctx=cv.getContext('2d'),
-        W=0,H=0, dpr=Math.min(devicePixelRatio||1,2), lastDrawn=-1,
+    var N=65, imgs=new Array(N), ctx=cv.getContext('2d'),
+        W=0,H=0, dpr=Math.min(devicePixelRatio||1,1.5), lastDrawn=-1,
         frame=0, target=0, ready=false, raf=null;
 
     function pad(n){ return ('00'+n).slice(-3); }
@@ -815,18 +894,18 @@
             (function(idx){
               var im=new Image(); im.decoding='async';
               im.onload=im.onerror=function(){ if(idx===Math.round(frame)){lastDrawn=-1;paint();} if(next<N) batch(); };
-              im.src='assets/char2/c_'+pad(idx+1)+'.webp'; imgs[idx]=im;
+              im.src='assets/char3/c_'+pad(idx+1)+'.webp'; imgs[idx]=im;
             })(next);
           }
         })();
       };
-      first.src='assets/char2/c_001.webp';
+      first.src='assets/char3/c_001.webp';
     }
     /* movimiento reducido: fotograma central fijo, mirando de frente */
     function loadStill(){
       var m=Math.floor(N/2), im=new Image();
       im.onload=function(){ imgs[m]=im; ready=true; frame=target=m; resize(); };
-      im.src='assets/char2/c_'+pad(m+1)+'.webp';
+      im.src='assets/char3/c_'+pad(m+1)+'.webp';
     }
     var c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
     if(reduce){ loadStill(); }
