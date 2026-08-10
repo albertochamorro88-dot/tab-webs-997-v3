@@ -34,7 +34,7 @@
   .rd{color:var(--red)} .bl{color:var(--blue)}
 
   /* ═══ PROGRESO + SPOTLIGHT ═══ */
-  .prog{position:fixed;top:0;left:0;height:2px;width:0;background:var(--grad);z-index:300;transition:width .1s linear}
+  .prog{position:fixed;top:0;left:0;height:2px;width:100%;background:var(--grad);z-index:300;transform:scaleX(0);transform-origin:0 50%;will-change:transform}
   #spot{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .6s;
     background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(90,112,250,.09),transparent 65%)}
   body.has-cursor #spot{opacity:1}
@@ -203,7 +203,7 @@
   .pill-note.hide{opacity:0}
   .pill-bar{max-height:0;opacity:0;overflow:hidden;margin-top:20px;
     transition:max-height .45s var(--ease),opacity .35s var(--ease)}
-  .pill-bar.on{max-height:200px;opacity:1}
+  .pill-bar.on{opacity:1}
   .pill-bar-in{background:#FAF9F5;border:1px solid var(--line-l);border-radius:16px;
     padding:18px 22px;display:flex;align-items:center;justify-content:space-between;
     gap:18px;flex-wrap:wrap}
@@ -746,7 +746,7 @@
   function onScroll(){
     var y=scrollY, h=document.documentElement.scrollHeight-innerHeight;
     if(nav) nav.classList.toggle('scrolled', y>40);
-    if(prog) prog.style.width=(h>0?(y/h)*100:0)+'%';
+    if(prog) prog.style.transform='scaleX('+(h>0?y/h:0)+')';
     tick=false;
   }
   addEventListener('scroll',function(){ if(!tick){requestAnimationFrame(onScroll);tick=true;} },{passive:true});
@@ -758,7 +758,7 @@
   (function(){
     var cv=document.getElementById('seq');
     if(!cv) return;
-    var N=121, imgs=new Array(N), ctx=cv.getContext('2d'),
+    var N=97, imgs=new Array(N), ctx=cv.getContext('2d'),
         W=0,H=0, dpr=Math.min(devicePixelRatio||1,2), lastDrawn=-1,
         frame=0, target=0, ready=false, raf=null;
 
@@ -815,15 +815,22 @@
             (function(idx){
               var im=new Image(); im.decoding='async';
               im.onload=im.onerror=function(){ if(idx===Math.round(frame)){lastDrawn=-1;paint();} if(next<N) batch(); };
-              im.src='assets/char/c_'+pad(idx+1)+'.webp'; imgs[idx]=im;
+              im.src='assets/char2/c_'+pad(idx+1)+'.webp'; imgs[idx]=im;
             })(next);
           }
         })();
       };
-      first.src='assets/char/c_001.webp';
+      first.src='assets/char2/c_001.webp';
+    }
+    /* movimiento reducido: fotograma central fijo, mirando de frente */
+    function loadStill(){
+      var m=Math.floor(N/2), im=new Image();
+      im.onload=function(){ imgs[m]=im; ready=true; frame=target=m; resize(); };
+      im.src='assets/char2/c_'+pad(m+1)+'.webp';
     }
     var c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
-    if(!(c&&(c.saveData===true||/(^|[^4])2g|slow-2g/.test(c.effectiveType||'')))){
+    if(reduce){ loadStill(); }
+    else if(!(c&&(c.saveData===true||/(^|[^4])2g|slow-2g/.test(c.effectiveType||'')))){
       if(document.readyState==='complete') load();
       else { addEventListener('load',load); setTimeout(load,2500); }
     }
@@ -832,8 +839,9 @@
        Mapeo absoluto (no acumulativo): el fotograma 0 mira a la izquierda y el
        ultimo a la derecha, asi que basta con proyectar la X del cursor sobre la
        secuencia. Con incrementos la cabeza se desincronizaba del cursor. */
+    var FINE=matchMedia('(hover:hover) and (pointer:fine)');
     addEventListener('mousemove',function(e){
-      if(innerWidth<1024) return;
+      if(!FINE.matches||reduce) return;
       var p=Math.max(0,Math.min(1,e.clientX/innerWidth));
       target=p*(N-1);
       nudge();
@@ -853,7 +861,8 @@
       },70);
     }
     function checkMode(){
-      if(innerWidth<1024) autoplay();
+      if(reduce){ if(auto){ clearInterval(auto); auto=null; } return; }
+      if(!FINE.matches) autoplay();
       else if(auto){ clearInterval(auto); auto=null; }
     }
     checkMode();
@@ -910,13 +919,16 @@
     var sel=[];
     function render(){
       note.classList.toggle('hide', sel.length>0);
-      bar.classList.toggle('on', sel.length>0);
       if(sel.length){
         list.textContent = sel.length===1 ? sel[0]
           : sel.slice(0,-1).join(', ')+' y '+sel[sel.length-1];
         go.href='mailto:info@theaibusiness.com?subject='+
           encodeURIComponent('Web 997 € — '+sel.join(', '));
       }
+      bar.classList.toggle('on', sel.length>0);
+      /* altura medida despues de escribir el texto: en pantallas estrechas la
+         frase envuelve a mas lineas y con un tope fijo se cortaba el boton */
+      bar.style.maxHeight = sel.length ? bar.scrollHeight+'px' : '0px';
     }
     wrap.querySelectorAll('.pill').forEach(function(btn){
       btn.addEventListener('click',function(){
@@ -928,6 +940,9 @@
       });
     });
     render();
+    var pb; addEventListener('resize',function(){
+      clearTimeout(pb); pb=setTimeout(function(){ if(sel.length) bar.style.maxHeight=bar.scrollHeight+'px'; },150);
+    });
   })();
 
   /* ── foco de luz que sigue al ratón (solo con ratón real) ── */
