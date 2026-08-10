@@ -541,7 +541,8 @@
   /* ── proceso: el titular por pasos iba a peso 900, el mas gordo de la pagina ── */
   .st-title{font-weight:300;letter-spacing:-.025em}
   .st-day{color:#7A7C8C}
-  .win{border-color:rgba(255,255,255,.09);background:#0C0C10;box-shadow:none}
+  .win{border-color:rgba(255,255,255,.14);background:#101015;
+       box-shadow:0 30px 80px rgba(0,0,0,.6)}
   .win-bar{background:#101015;border-bottom-color:rgba(255,255,255,.07)}
   .stage::before{background:
     radial-gradient(900px circle at 50% 30%,rgba(90,112,250,calc(.07*var(--p,0))),transparent 70%),
@@ -894,18 +895,18 @@
             (function(idx){
               var im=new Image(); im.decoding='async';
               im.onload=im.onerror=function(){ if(idx===Math.round(frame)){lastDrawn=-1;paint();} if(next<N) batch(); };
-              im.src='assets/char3/c_'+pad(idx+1)+'.webp'; imgs[idx]=im;
+              im.src='assets/char4/c_'+pad(idx+1)+'.webp'; imgs[idx]=im;
             })(next);
           }
         })();
       };
-      first.src='assets/char3/c_001.webp';
+      first.src='assets/char4/c_001.webp';
     }
     /* movimiento reducido: fotograma central fijo, mirando de frente */
     function loadStill(){
       var m=Math.floor(N/2), im=new Image();
       im.onload=function(){ imgs[m]=im; ready=true; frame=target=m; resize(); };
-      im.src='assets/char3/c_'+pad(m+1)+'.webp';
+      im.src='assets/char4/c_'+pad(m+1)+'.webp';
     }
     var c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
     if(reduce){ loadStill(); }
@@ -1077,7 +1078,7 @@
   });
 
   /* ══════════ PROCESO: LA WEB SE CONSTRUYE CON EL SCROLL ══════════ */
-  var sc=document.getElementById('scrolly');
+  var sc=document.querySelector('.scrolly');
   if(sc){
     var track=sc.querySelector('.scrolly-track'),
         blocks=sc.querySelectorAll('.wb'),
